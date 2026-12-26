@@ -1,0 +1,11 @@
+# Core memory engine (SQLite + FTS5 + guardrails + SimpleCounter) uses Python stdlib only.
+# Install the optional packages below as needed:
+
+# Optional: Exact HuggingFace chat-template token counting (Counter)
+# jinja2>=3.1.0
+# tokenizers>=0.19.0
+
+# Optional: Local CPU semantic retrieval (SemanticRetriever with BAAI/bge-small-zh-v1.5)
+# numpy>=1.26.0
+# torch>=2.2.0
+# transformers>=4.40.0

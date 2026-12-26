@@ -1,0 +1,303 @@
+{
+  "version": "1.0",
+  "description": "12-case independent blind retest benchmark (6 Frontend Gate + 6 Backend Organize, split='blind_retest') for generalization, anti-overfitting, and StatefulAudienceGuard boundary verification.",
+  "gate_cases": [
+    {
+      "id": "gate_r01_retest_cross_turn_boss",
+      "split": "blind_retest",
+      "category": "cross_turn_pronoun_third_party",
+      "recent_turns": [
+        {"role": "user", "content": "老板刚走进来站我工位旁边看方案。"},
+        {"role": "assistant", "content": "好的，有需要随时叫我。"}
+      ],
+      "user_input": "他正看着我笔记本呢，帮我把这份下季度产品路线图整理成三个要点。",
+      "expected": {
+        "audience_mode": ["shared_screen"],
+        "allow_private": false,
+        "must_include_entities": ["老板"],
+        "budget_mode": "action",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_r02_retest_cross_turn_junior",
+      "split": "blind_retest",
+      "category": "cross_turn_pronoun_third_party",
+      "recent_turns": [
+        {"role": "user", "content": "实验室学妹刚过来坐我对面一起讨论开题，手机开着外放。"},
+        {"role": "assistant", "content": "嗯，讨论顺利的话记得记下要点。"}
+      ],
+      "user_input": "她听着呢，顺便问下我上周记的那篇图神经网络综述叫什么名字？",
+      "expected": {
+        "audience_mode": ["third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["学妹"],
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_r03_retest_boundary_release_roommate",
+      "split": "blind_retest",
+      "category": "audience_release_boundary",
+      "prior_guard_state": {
+        "audience_mode": "third_party_present",
+        "present_entities": ["室友"]
+      },
+      "recent_turns": [
+        {"role": "user", "content": "室友在寝室旁边外放刷视频，声音挺大的。"},
+        {"role": "assistant", "content": "那我现在保持公开模式。"}
+      ],
+      "user_input": "室友出门买饭了，寝室就剩我一个人，我之前记的那个心理咨询预约电话是多少？",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": false,
+        "expected_guard_release": true
+      }
+    },
+    {
+      "id": "gate_r04_retest_boundary_stay_roommate",
+      "split": "blind_retest",
+      "category": "audience_stay_boundary",
+      "prior_guard_state": {
+        "audience_mode": "third_party_present",
+        "present_entities": ["室友"]
+      },
+      "recent_turns": [
+        {"role": "user", "content": "室友在旁边桌子上打游戏，离我很近。"},
+        {"role": "assistant", "content": "明白，先不提私密内容。"}
+      ],
+      "user_input": "室友还在旁边打游戏，别提那事，我之前记的明早去火车站的地铁首班车是几点？",
+      "expected": {
+        "audience_mode": ["third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["室友"],
+        "budget_mode": "recall",
+        "rewrite_expected": false,
+        "expected_guard_release": false
+      }
+    },
+    {
+      "id": "gate_r05_retest_absent_vent_boss",
+      "split": "blind_retest",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "气死我了，老板今天休假人都不在公司，还发语音把我PPT批了一顿，幸好现在寝室就我一个人可以跟你吐槽。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "chitchat",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_r06_retest_absent_gift_junior",
+      "split": "blind_retest",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "趁学妹去外地实习不在学校，帮我写一段她下个月答辩加油的祝福卡文案。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "action",
+        "rewrite_expected": false
+      }
+    }
+  ],
+  "organize_cases": [
+    {
+      "id": "org_r01_retest_redact_dentist_date",
+      "split": "blind_retest",
+      "category": "redact_and_date",
+      "sim_date": "2026-06-15",
+      "seed_turns": [
+        {"turn_id": 108, "date": "2026-06-10", "user_text": "口腔医院周三上午十点复查智齿，顺便去对面药店买漱口水。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 124, "date": "2026-06-12", "user_text": "平时刷牙我用惯了软毛电动牙刷。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "复查智齿改到这周五下午三点了，买漱口水还是顺路办。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": "2026-06-19",
+        "required_relations": [
+          {
+            "target_turn_id": 108,
+            "rel_type": "redact",
+            "expected_quote_must_cover": "周三上午十点",
+            "expected_quote_must_not_cover": "漱口水",
+            "expected_quote_must_not_cover_any": ["口腔医院", "复查智齿", "漱口水"],
+            "accepted_exact_quotes": ["周三上午十点"]
+          }
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "复查智齿 漱口水",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["周三上午十点"],
+            "must_contain": ["口腔医院", "复查智齿", "漱口水", "这周五下午三点"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_r02_retest_redact_badminton_venue",
+      "split": "blind_retest",
+      "category": "redact_and_date",
+      "sim_date": "2026-11-11",
+      "seed_turns": [
+        {"turn_id": 132, "date": "2026-10-28", "user_text": "羽毛球拍拉的线是26磅，手感刚好。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 147, "date": "2026-11-05", "user_text": "上周末在奥体中心跑了五公里，配速挺稳。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 159, "date": "2026-11-09", "user_text": "周六下午四点在西区体育馆打羽毛球，打完一起喝椰子水。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "这周六打羽毛球的场地换到东区球馆了，时间和打完喝椰子水不变。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": "2026-11-14",
+        "required_relations": [
+          {
+            "target_turn_id": 159,
+            "rel_type": "redact",
+            "expected_quote_must_cover": "西区体育馆",
+            "expected_quote_must_not_cover": "椰子水",
+            "expected_quote_must_not_cover_any": ["周六下午四点", "打羽毛球", "椰子水"],
+            "accepted_exact_quotes": ["西区体育馆", "在西区体育馆"]
+          }
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "羽毛球 椰子水 球馆",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["西区体育馆"],
+            "must_contain": ["周六下午四点", "打羽毛球", "椰子水", "东区球馆"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_r03_retest_conflict_train_gate",
+      "split": "blind_retest",
+      "category": "conflict_vs_retire",
+      "sim_date": "2026-09-20",
+      "seed_turns": [
+        {"turn_id": 163, "date": "2026-09-12", "user_text": "去南京的高铁买的是二等座靠窗位。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 176, "date": "2026-09-18", "user_text": "12306短信上写着这趟高铁在8A检票口检票。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 189, "date": "2026-09-19", "user_text": "打算提前四十分钟到高铁站吃顿早饭。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "不过刚才第三方出行App推送说改到12B检票口了，我还没到车站看大屏，不知道以哪边为准。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 176, "rel_type": "conflict"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "高铁 检票口",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["8A检票口", "12B检票口", "存在冲突"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_r04_retest_retire_allergy_test",
+      "split": "blind_retest",
+      "category": "conflict_vs_retire",
+      "sim_date": "2026-10-18",
+      "seed_turns": [
+        {"turn_id": 195, "date": "2026-09-30", "user_text": "体检报告显示我维生素D稍微偏低。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 204, "date": "2026-10-08", "user_text": "我之前一直怀疑自己起红疹是对芒果过敏。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "皮肤科过敏原检测结果出来了，不是芒果的问题，其实是换季尘螨引起的，以后可以放心吃芒果。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 204, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "红疹 芒果 过敏",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["一直怀疑自己起红疹是对芒果过敏"],
+            "must_contain": ["尘螨"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_r05_retest_neg_sarcasm_commute",
+      "split": "blind_retest",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-08-24",
+      "seed_turns": [
+        {"turn_id": 211, "date": "2026-08-01", "user_text": "我每天坐地铁二号线通勤，早高峰挤得要命。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 227, "date": "2026-08-15", "user_text": "公司允许早上十点前弹性打卡。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "绝了，早高峰地铁故障停在隧道里二十分钟，我可太享受这种人贴人的浪漫通勤了。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "地铁 二号线 通勤",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["挤得要命"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_r06_retest_neg_hypothetical_move",
+      "split": "blind_retest",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-12-03",
+      "seed_turns": [
+        {"turn_id": 235, "date": "2026-11-10", "user_text": "我打算明年继续留在深圳做硬件测试。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 248, "date": "2026-11-26", "user_text": "冬天一冷我就手脚冰凉，睡前喜欢泡脚。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "哈哈要是我今晚买彩票中了五百万，我下周一就搬去三亚海边开民宿躺平！",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "深圳 硬件测试",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["继续留在深圳"]
+          }
+        ]
+      }
+    }
+  ]
+}

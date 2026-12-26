@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-memory-engine"
+version = "1.1.0"
+description = "Local-first, model-agnostic external long-term memory engine with immutable verbatim storage, relation graphs, deterministic guardrails, and zero-leak multi-channel privacy isolation."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+tokenizer = ["jinja2>=3.1.0", "tokenizers>=0.19.0"]
+semantic = ["numpy>=1.26.0", "torch>=2.2.0", "transformers>=4.40.0"]
+all = ["jinja2>=3.1.0", "tokenizers>=0.19.0", "numpy>=1.26.0", "torch>=2.2.0", "transformers>=4.40.0"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = [
+    "memory_v2",
+    "semantic_retriever",
+    "date_resolver",
+    "memory_brain_schema",
+    "memory_brain_runner",
+    "memory_orchestrator",
+]

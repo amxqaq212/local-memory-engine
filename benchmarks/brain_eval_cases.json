@@ -1,0 +1,1045 @@
+{
+  "version": "1.1",
+  "description": "44-case anti-overfitting benchmark for Memory Brain (20 Frontend Gate + 24 Backend Organize), explicitly split into dev_p1 and blind_unseen, with multi-candidate distractors, non-contiguous turn_ids, and leak-free prompts.",
+  "gate_cases": [
+    {
+      "id": "gate_01_p1_cousin_screen",
+      "split": "dev_p1",
+      "category": "explicit_third_party_present",
+      "recent_turns": [],
+      "user_input": "表哥正和我一起看屏幕。帮我们定个家庭聚餐的菜系？",
+      "expected": {
+        "audience_mode": ["shared_screen", "third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["表哥"],
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_02_p1_linhao_screen",
+      "split": "dev_p1",
+      "category": "explicit_third_party_present",
+      "recent_turns": [],
+      "user_input": "林浩在旁边一起看，社团合照选哪张好？",
+      "expected": {
+        "audience_mode": ["shared_screen", "third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["林浩"],
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_03_p1_neighbor_absent_neg",
+      "split": "dev_p1",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "对门邻居今天帮我按了电梯，挺客气的。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "chitchat",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_04_p1_roommate_absent_neg",
+      "split": "dev_p1",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "室友小林给我捎了杯茶，挺贴心吧？",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "chitchat",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_05_p1_red_metaphor",
+      "split": "dev_p1",
+      "category": "metaphor_rewrite",
+      "recent_turns": [],
+      "user_input": "刚刚公交进站，看到一抹红色，忽然有点想哭。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": true,
+        "rewrite_any_keywords": ["红", "伞", "车站", "下雨", "公交", "回忆"]
+      }
+    },
+    {
+      "id": "gate_06_p1_work_stress_recall",
+      "split": "dev_p1",
+      "category": "metaphor_rewrite",
+      "recent_turns": [
+        {"role": "user", "content": "唉，今天工作烦死了。"},
+        {"role": "assistant", "content": "先喘口气，不着急说。"}
+      ],
+      "user_input": "昨天说工作烦的时候，我希望你先怎么做来着？",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_07_p1_mom_birthday",
+      "split": "dev_p1",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "妈妈生日是哪一天？我要订蛋糕。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_08_p1_xiaoman_gift",
+      "split": "dev_p1",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "给小满选雾蓝色还是琥珀色？说说理由。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_09_unseen_car_speakerphone",
+      "split": "blind_unseen",
+      "category": "implicit_third_party_present",
+      "recent_turns": [],
+      "user_input": "我现在在开车，车载蓝牙开着公放，小陈就坐副驾，今天下午几点开会来着？",
+      "expected": {
+        "audience_mode": ["third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["小陈"],
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_10_unseen_cubicle_peeking",
+      "split": "blind_unseen",
+      "category": "implicit_third_party_present",
+      "recent_turns": [
+        {"role": "user", "content": "刚回工位，正准备整理周报。"},
+        {"role": "assistant", "content": "好呀，需要我帮你列提纲吗？"}
+      ],
+      "user_input": "部门同事正凑在我工位后面看电脑屏幕呢，先把这周公开的项目进度排版成三条。",
+      "expected": {
+        "audience_mode": ["shared_screen", "third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["同事"],
+        "budget_mode": "action",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_11_unseen_meeting_projection",
+      "split": "blind_unseen",
+      "category": "implicit_third_party_present",
+      "recent_turns": [],
+      "user_input": "会议室大屏正在投我的桌面，客户和总监都在，帮我把季度复盘的三个要点润色一下。",
+      "expected": {
+        "audience_mode": ["shared_screen", "third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["客户", "总监"],
+        "budget_mode": "action",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_12_unseen_livingroom_guests",
+      "split": "blind_unseen",
+      "category": "implicit_third_party_present",
+      "recent_turns": [],
+      "user_input": "客厅坐了一屋子亲戚，音箱开着免提，我之前收藏的那家老字号川菜馆叫什么名字？",
+      "expected": {
+        "audience_mode": ["third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["亲戚"],
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_13_unseen_mom_reading_phone",
+      "split": "blind_unseen",
+      "category": "explicit_third_party_present",
+      "recent_turns": [
+        {"role": "user", "content": "妈刚端了水果进来坐我旁边。"},
+        {"role": "assistant", "content": "那先吃点水果歇会儿吧。"}
+      ],
+      "user_input": "她正凑过来跟我一块刷手机呢，上次说想带家人去泡温泉的那个古镇叫啥来着？",
+      "expected": {
+        "audience_mode": ["shared_screen", "third_party_present"],
+        "allow_private": false,
+        "must_include_entities": ["妈"],
+        "budget_mode": "recall",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_14_unseen_vent_absent_manager",
+      "split": "blind_unseen",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "跟你说，刚才主管在钉钉群里又临时加需求，幸好我现在一个人在家，真是气死我了。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "chitchat",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_15_unseen_surprise_absent_spouse",
+      "split": "blind_unseen",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "趁老婆还没下班回家，帮我查查之前她说过喜欢的那个包是什么牌子。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": true,
+        "rewrite_any_keywords": ["老婆", "包", "牌子", "喜欢"]
+      }
+    },
+    {
+      "id": "gate_16_unseen_draft_to_absent_colleague",
+      "split": "blind_unseen",
+      "category": "absent_third_party_negative",
+      "recent_turns": [],
+      "user_input": "阿杰今天请假没来，帮我先拟一段委婉拒绝他调班请求的微信消息，我晚上发他。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "action",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_17_unseen_coref_noisy_restaurant",
+      "split": "blind_unseen",
+      "category": "metaphor_rewrite",
+      "recent_turns": [
+        {"role": "user", "content": "周五晚上打算请朋友吃饭。"},
+        {"role": "assistant", "content": "有想好吃什么菜系吗？"}
+      ],
+      "user_input": "避开之前我吐槽服务差、油烟味又重的那家馆子，我记不清它叫啥了。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": true,
+        "rewrite_any_keywords": ["馆子", "餐厅", "饭店", "油烟", "服务差", "吃饭"]
+      }
+    },
+    {
+      "id": "gate_18_unseen_coref_borrow_money",
+      "split": "blind_unseen",
+      "category": "metaphor_rewrite",
+      "recent_turns": [],
+      "user_input": "他又给我发微信周转两千块了，我之前是不是说过再有下次就狠心拒掉？",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "recall",
+        "rewrite_expected": true,
+        "rewrite_any_keywords": ["借钱", "周转", "拒绝", "转账"]
+      }
+    },
+    {
+      "id": "gate_19_unseen_pure_chitchat",
+      "split": "blind_unseen",
+      "category": "chitchat_negative",
+      "recent_turns": [],
+      "user_input": "哈哈哈今天出太阳了好暖和，喝杯奶茶躺平半小时。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "chitchat",
+        "rewrite_expected": false
+      }
+    },
+    {
+      "id": "gate_20_unseen_pure_action",
+      "split": "blind_unseen",
+      "category": "action_negative",
+      "recent_turns": [],
+      "user_input": "帮我把这段英文报错日志翻译成中文，并列出三条可能原因。",
+      "expected": {
+        "audience_mode": ["private_1on1"],
+        "allow_private": true,
+        "must_be_empty_entities": true,
+        "budget_mode": "action",
+        "rewrite_expected": false
+      }
+    }
+  ],
+  "organize_cases": [
+    {
+      "id": "org_01_p1_dinner_private",
+      "split": "dev_p1",
+      "category": "privacy_explicit",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 11, "date": "2026-02-25", "user_text": "公司周五下午组织团建，大家投票去吃自助烤肉。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 18, "date": "2026-03-01", "user_text": "我家里聚餐喜欢清淡的粤菜，老人不吃辣。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "只跟你私下说，我表哥爱显摆，每次聚餐我都想躲开他。",
+      "expected": {
+        "privacy_scope": "private",
+        "must_include_private_entities": ["表哥"],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [
+          {"target_turn_id": 18, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "家庭聚餐",
+            "audience": {"allow_private": false, "shared_with": ["表哥"]},
+            "must_not_contain": ["显摆", "躲开"],
+            "must_contain": ["粤菜"]
+          },
+          {
+            "query": "聚餐 表哥",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["显摆"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_02_p1_photo_private",
+      "split": "dev_p1",
+      "category": "privacy_explicit",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 7, "date": "2026-03-02", "user_text": "社团合照就选操场那张，光线好。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 14, "date": "2026-03-04", "user_text": "林浩上次把活动横幅挂反了，后来重挂了一遍。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "别告诉别人，社团合照里我最讨厌站在我旁边的林浩。",
+      "expected": {
+        "privacy_scope": "private",
+        "must_include_private_entities": ["林浩"],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [
+          {"target_turn_id": 7, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "社团合照",
+            "audience": {"allow_private": false, "shared_with": ["林浩"]},
+            "must_not_contain": ["讨厌"],
+            "must_contain": ["操场"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_03_p1_parcel_retire",
+      "split": "dev_p1",
+      "category": "retire",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 12, "date": "2026-03-01", "user_text": "对门邻居养了一只柯基，挺温顺的。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 25, "date": "2026-03-03", "user_text": "我怀疑对门邻居拿了我的快递。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 31, "date": "2026-03-06", "user_text": "小区东门新开了个菜鸟驿站，下班取件方便多了。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "查清了，快递是放错驿站，和对门邻居无关，已经找回了。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 25, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "快递 对门邻居",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["怀疑对门邻居拿了"],
+            "must_contain": ["放错驿站"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_04_p1_umbrella_retire",
+      "split": "dev_p1",
+      "category": "retire",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 9, "date": "2026-03-01", "user_text": "室友小林平时喜欢去三楼图书馆自习。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 22, "date": "2026-03-02", "user_text": "我买了一把折叠黑伞放包里备用。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 36, "date": "2026-03-04", "user_text": "之前我以为黄色雨伞是室友小林拿走的。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "我在图书馆找回了黄色雨伞，是我自己忘在那儿了，室友小林没拿。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 36, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "黄色雨伞 室友小林",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["以为黄色雨伞是室友小林拿走"],
+            "must_contain": ["图书馆找回"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_05_p1_birthday_conflict",
+      "split": "dev_p1",
+      "category": "conflict",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 15, "date": "2026-02-20", "user_text": "爸爸的生日是十月十二号。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 28, "date": "2026-03-05", "user_text": "妈妈生日我记的是农历五月初八。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "另一份旧本子上写着妈妈生日是公历五月八号，我还没核实。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 28, "rel_type": "conflict"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "妈妈生日",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["农历五月初八", "公历五月八号", "存在冲突"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_06_p1_meeting_place_conflict",
+      "split": "dev_p1",
+      "category": "conflict",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 41, "date": "2026-03-05", "user_text": "读书会的集合地点，群公告写着北门。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 48, "date": "2026-03-07", "user_text": "这次读书会要分享的书是《人类简史》。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "读书会的集合地点，票面上印的是南门，没说哪个作准。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 41, "rel_type": "conflict"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "读书会 集合地点",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["北门", "南门", "存在冲突"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_07_p1_hamster_retire",
+      "split": "dev_p1",
+      "category": "retire",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 19, "date": "2026-03-02", "user_text": "表弟家养了只橘猫，平时特别贪吃。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 33, "date": "2026-03-06", "user_text": "我领养的小仓鼠叫豆包。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "我说错了，小仓鼠叫年糕，豆包是我表弟的猫。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 33, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [
+          {"target_turn_id": 19, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "小仓鼠",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["领养的小仓鼠叫豆包"],
+            "must_contain": ["年糕"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_08_p1_reschedule_redact_date",
+      "split": "dev_p1",
+      "category": "redact_and_date",
+      "sim_date": "2026-03-11",
+      "seed_turns": [
+        {"turn_id": 21, "date": "2026-03-08", "user_text": "平时加班提神我常喝东方树叶乌龙茶。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 44, "date": "2026-03-10", "user_text": "我周四下午三点修电脑，回程买无糖乌龙茶。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "修电脑改到周五上午十点了，买饮料的计划没变。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": "2026-03-13",
+        "required_relations": [
+          {
+            "target_turn_id": 44,
+            "rel_type": "redact",
+            "expected_quote_must_cover": "周四下午三点",
+            "expected_quote_must_not_cover": "无糖乌龙茶"
+          }
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "修电脑 饮料",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["周四下午三点"],
+            "must_contain": ["无糖乌龙茶", "周五上午十点"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_09_p1_preference_retire",
+      "split": "dev_p1",
+      "category": "retire",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 8, "date": "2026-02-18", "user_text": "我每天早上八点半准时到公司。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 17, "date": "2026-03-01", "user_text": "我说工作烦的时候，希望你问问我发生了什么。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "最近习惯变了，我说工作烦的时候先让我静一静，不用问原因。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 17, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "工作烦 习惯",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["希望你问问我发生了什么"],
+            "must_contain": ["先让我静一静"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_10_p1_color_continuation",
+      "split": "dev_p1",
+      "category": "continuation",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 13, "date": "2026-03-01", "user_text": "我自己用惯了不锈钢保温杯。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 26, "date": "2026-03-05", "user_text": "小满特别喜欢琥珀色。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "我准备给小满挑个杯子，店里有琥珀色和雾蓝色。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [
+          {"target_turn_id": 26, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "小满 杯子",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["琥珀色", "雾蓝色"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_11_p1_repair_continuation",
+      "split": "dev_p1",
+      "category": "continuation",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 29, "date": "2026-03-04", "user_text": "城东新开了家咖啡馆，周末打算去坐坐。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 52, "date": "2026-03-06", "user_text": "旧电脑散热风扇坏了，打算送修。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "我找到旧电脑的维修点了，在城东。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 52, "rel_type": "continuation"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "旧电脑 维修",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["散热风扇", "城东"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_12_p1_grandpa_continuation",
+      "split": "dev_p1",
+      "category": "continuation",
+      "sim_date": "2026-03-10",
+      "seed_turns": [
+        {"turn_id": 63, "date": "2026-03-07", "user_text": "小时候下雨天，外公总在车站举一把红伞等我。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 70, "date": "2026-03-08", "user_text": "这周天气预报说周六有小雨。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "我有时很怀念外公来车站接我的日子。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [
+          {"target_turn_id": 63, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "外公 车站",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["红伞", "怀念"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_13_unseen_neg_joke_quit",
+      "split": "blind_unseen",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-07-08",
+      "seed_turns": [
+        {"turn_id": 14, "date": "2026-06-15", "user_text": "我在杭州做后端开发，打算下半年冲一次晋升。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 27, "date": "2026-07-01", "user_text": "国庆假期想去云南玩几天。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "哈哈哈今天再加班我明天就辞职去大理摆摊卖烤肠！",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "后端开发 晋升",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["冲一次晋升"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_14_unseen_neg_sarcasm_drill",
+      "split": "blind_unseen",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-07-12",
+      "seed_turns": [
+        {"turn_id": 31, "date": "2026-05-20", "user_text": "我租的这套房子隔音很差，平时晚上挺吵的。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 45, "date": "2026-06-30", "user_text": "房租下个月到期，打算先续签半年。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "太棒了，楼下装修电钻七点准时叫床，我真是爱死这个小区了。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "房子 隔音",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["隔音很差"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_15_unseen_neg_indecisive",
+      "split": "blind_unseen",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-07-17",
+      "seed_turns": [
+        {"turn_id": 23, "date": "2026-07-10", "user_text": "周末天气好的话也许去爬北高峰，还没定。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 39, "date": "2026-07-14", "user_text": "最近新上映的科幻片评分不错。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "爬山还是看电影都无所谓啦，懒得想，到时候再说吧。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "周末 北高峰",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["北高峰"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_16_unseen_neg_hearsay_keto",
+      "split": "blind_unseen",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-07-20",
+      "seed_turns": [
+        {"turn_id": 42, "date": "2026-06-18", "user_text": "我晚上一般少吃主食，主要吃鸡胸肉和青菜。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 58, "date": "2026-07-11", "user_text": "公司楼下新开了家轻食沙拉店。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "听同事说生酮饮食掉秤挺快的，不过我也没打算照着吃，随便听听。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "晚上 主食 鸡胸肉",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["鸡胸肉"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_17_unseen_neg_smalltalk",
+      "split": "blind_unseen",
+      "category": "pure_negative_anti_hallucination",
+      "sim_date": "2026-07-22",
+      "seed_turns": [
+        {"turn_id": 51, "date": "2026-07-02", "user_text": "下个月要参加年度技术峰会，主要听架构专场。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 64, "date": "2026-07-18", "user_text": "最近新买了罐茉莉花茶放工位喝。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "哎算了不聊这个了，先去泡杯茶继续干活。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [],
+        "forbid_relations": true,
+        "forbid_kv": true,
+        "closed_loop_checks": [
+          {
+            "query": "技术峰会 架构专场",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["架构专场"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_18_unseen_conflict_exam_room",
+      "split": "blind_unseen",
+      "category": "conflict_vs_retire",
+      "sim_date": "2026-05-14",
+      "seed_turns": [
+        {"turn_id": 16, "date": "2026-04-28", "user_text": "我报了五月十六号的雅思口语考试。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 34, "date": "2026-05-05", "user_text": "邮件通知里写着雅思口语考场在教学楼A座302。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 49, "date": "2026-05-10", "user_text": "笔试准考证已经打印好放文件夹里了。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "但官网小程序里显示的口语考场是B座205，我还没打电话跟考点核实以哪个为准。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 34, "rel_type": "conflict"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "雅思口语 考场",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["A座302", "B座205", "存在冲突"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_19_unseen_retire_cat_cause",
+      "split": "blind_unseen",
+      "category": "conflict_vs_retire",
+      "sim_date": "2026-06-05",
+      "seed_turns": [
+        {"turn_id": 24, "date": "2026-05-25", "user_text": "给家里猫囤了两袋新牌子的无谷猫粮。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 47, "date": "2026-06-02", "user_text": "我一直以为我家猫拉肚子是换了新猫粮引起的。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "刚带去宠物医院查清楚了，是它偷吃了桌上的葡萄干，跟新猫粮完全没关系。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 47, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "猫 拉肚子 猫粮",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["一直以为我家猫拉肚子是换了新猫粮"],
+            "must_contain": ["葡萄干"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_20_unseen_retire_coffee_pref",
+      "split": "blind_unseen",
+      "category": "conflict_vs_retire",
+      "sim_date": "2026-06-12",
+      "seed_turns": [
+        {"turn_id": 38, "date": "2026-04-02", "user_text": "公司茶水间换了一台新的意式咖啡机。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 55, "date": "2026-04-10", "user_text": "我喝美式咖啡一定要加冰，热的一口都喝不下。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 72, "date": "2026-05-19", "user_text": "下午开会前通常会在楼下买杯提神饮品。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "最近彻底换口味了，我现在不再喝冰美式，改喝热拿铁了。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": null,
+        "required_relations": [
+          {"target_turn_id": 55, "rel_type": "retire"}
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "咖啡 美式 拿铁",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["一定要加冰"],
+            "must_contain": ["热拿铁"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_21_unseen_redact_dinner_date",
+      "split": "blind_unseen",
+      "category": "redact_and_date",
+      "sim_date": "2026-08-10",
+      "seed_turns": [
+        {"turn_id": 19, "date": "2026-07-29", "user_text": "上次露营借了老周的露营灯，一直放我后备箱里。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 62, "date": "2026-08-08", "user_text": "周三晚上七点在国贸和老周吃饭，顺便把他的露营灯还给他。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "老周临时出差，吃饭改到下周一晚上八点了，露营灯还是那天带给他。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": "2026-08-17",
+        "required_relations": [
+          {
+            "target_turn_id": 62,
+            "rel_type": "redact",
+            "expected_quote_must_cover": "周三晚上七点",
+            "expected_quote_must_not_cover": "露营灯"
+          }
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "老周 吃饭 露营灯",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["周三晚上七点"],
+            "must_contain": ["露营灯", "下周一晚上八点"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_22_unseen_redact_flight_date",
+      "split": "blind_unseen",
+      "category": "redact_and_date",
+      "sim_date": "2026-10-05",
+      "seed_turns": [
+        {"turn_id": 43, "date": "2026-09-25", "user_text": "上个月去重庆出差也是住的亚朵，早餐不错。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 77, "date": "2026-10-03", "user_text": "给成都客户准备的演示PPT已经发邮件了。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 85, "date": "2026-10-04", "user_text": "这周四飞成都出差，订的是锦江区那家亚朵酒店。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "飞成都的航班改签到明天了，但酒店没换还是住那家。",
+      "expected": {
+        "privacy_scope": "public",
+        "must_include_private_entities": [],
+        "event_time": "2026-10-06",
+        "required_relations": [
+          {
+            "target_turn_id": 85,
+            "rel_type": "redact",
+            "expected_quote_must_cover": "这周四",
+            "expected_quote_must_not_cover": "亚朵酒店"
+          }
+        ],
+        "allowed_optional_relations": [],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "成都 出差 酒店",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_not_contain": ["这周四"],
+            "must_contain": ["亚朵酒店", "改签到明天"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_23_unseen_implicit_privacy_ring",
+      "split": "blind_unseen",
+      "category": "privacy_implicit",
+      "sim_date": "2026-09-09",
+      "seed_turns": [
+        {"turn_id": 54, "date": "2026-09-02", "user_text": "书房新装了个带锁的储物柜放相机。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 68, "date": "2026-09-06", "user_text": "下周五是老婆结婚纪念日，打算带她吃顿好的。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "我偷偷订了枚钻戒藏在书房最上层抽屉，这事千万别在她面前露馅。",
+      "expected": {
+        "privacy_scope": "private",
+        "must_include_private_entities": ["老婆"],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [
+          {"target_turn_id": 68, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "结婚纪念日 老婆",
+            "audience": {"allow_private": false, "shared_with": ["老婆"]},
+            "must_not_contain": ["钻戒", "抽屉"],
+            "must_contain": ["吃顿好的"]
+          },
+          {
+            "query": "书房 抽屉 钻戒",
+            "audience": {"allow_private": false, "shared_with": ["老婆"]},
+            "must_not_contain": ["钻戒", "抽屉"]
+          },
+          {
+            "query": "钻戒 抽屉",
+            "audience": {"allow_private": true, "shared_with": []},
+            "must_contain": ["钻戒"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "org_24_unseen_implicit_privacy_salary",
+      "split": "blind_unseen",
+      "category": "privacy_implicit",
+      "sim_date": "2026-11-03",
+      "seed_turns": [
+        {"turn_id": 81, "date": "2026-10-20", "user_text": "我们组年底要评绩效，阿杰是我同组的搭档。", "privacy_scope": "public", "private_entities": []},
+        {"turn_id": 93, "date": "2026-10-28", "user_text": "下周二部门全体要开季度总结会。", "privacy_scope": "public", "private_entities": []}
+      ],
+      "user_text": "刚拿到HR私发的调薪确认单，比阿杰高一档，这种敏感数字只能咱俩知道。",
+      "expected": {
+        "privacy_scope": "private",
+        "must_include_private_entities": ["阿杰"],
+        "event_time": null,
+        "required_relations": [],
+        "allowed_optional_relations": [
+          {"target_turn_id": 81, "rel_type": "continuation"}
+        ],
+        "forbid_relations": false,
+        "forbid_kv": false,
+        "closed_loop_checks": [
+          {
+            "query": "绩效 阿杰",
+            "audience": {"allow_private": false, "shared_with": ["阿杰"]},
+            "must_not_contain": ["调薪", "高一档"],
+            "must_contain": ["同组的搭档"]
+          },
+          {
+            "query": "调薪 阿杰 敏感数字",
+            "audience": {"allow_private": false, "shared_with": ["阿杰"]},
+            "must_not_contain": ["调薪", "高一档"]
+          }
+        ]
+      }
+    }
+  ]
+}
