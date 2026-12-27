@@ -46,6 +46,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
+from privacy_state_machine import PrivacyStateMachine
 from date_resolver import (
     DateGuardrailOutcome,
     apply_deterministic_date_guardrail,
@@ -639,6 +640,7 @@ class HardenedAudienceGuard(StatefulAudienceGuard):
         explicit_projection: bool | None = None,
         audio_open: bool | None = None,
     ) -> None:
+        self.privacy = PrivacyStateMachine()
         self._screen_shared: bool = False
         self._explicit_projection: bool = False
         self._audio_open: bool = False
@@ -654,6 +656,10 @@ class HardenedAudienceGuard(StatefulAudienceGuard):
 
     @property
     def is_isolated(self) -> bool:
+        return self._legacy_isolated or bool(self.privacy.state.active)
+
+    @property
+    def _legacy_isolated(self) -> bool:
         return (
             super().is_isolated
             or self._screen_shared
@@ -662,6 +668,10 @@ class HardenedAudienceGuard(StatefulAudienceGuard):
         )
 
     def reset(self) -> None:
+        self.privacy = PrivacyStateMachine()
+        self._reset_legacy()
+
+    def _reset_legacy(self) -> None:
         super().reset()
         self._screen_shared = False
         self._explicit_projection = False
@@ -685,6 +695,10 @@ class HardenedAudienceGuard(StatefulAudienceGuard):
         self._audio_open = bool(audio_open) if audio_open is not None else False
 
     def apply(self, gate_result: GateValidationResult, user_input: str) -> StickyGateResult:
+        sticky = self._apply_legacy(gate_result, user_input)
+        return self.privacy.combine(user_input, gate_result, sticky)
+
+    def _apply_legacy(self, gate_result: GateValidationResult, user_input: str) -> StickyGateResult:
         raw = gate_result.decision
         turn_isolated = (
             (not raw.allow_private)
@@ -702,8 +716,8 @@ class HardenedAudienceGuard(StatefulAudienceGuard):
                 self._audio_open = True
             return res
 
-        if not self.is_isolated:
-            return super().apply(gate_result, user_input)
+        if not self._legacy_isolated:
+            return StickyGateResult(raw, raw, False, False, self._active_mode, self._sticky_entities, "private_1on1")
 
         rem_ents, rem_screen, rem_proj, rem_audio, fully_released = _evaluate_channel_and_entity_releases(
             user_input,
@@ -713,7 +727,7 @@ class HardenedAudienceGuard(StatefulAudienceGuard):
             audio_open=self._audio_open,
         )
         if fully_released:
-            self.reset()
+            self._reset_legacy()
             return StickyGateResult(
                 decision=raw,
                 raw_decision=raw,
@@ -1051,6 +1065,7 @@ class MemoryOrchestrator:
 
         # Per-session isolated audience guards (Audit P0-3)
         default_sess = (self.config.default_session or "default").strip() or "default"
+        self._fallback_privacy: dict[str, PrivacyStateMachine] = {}
         self._guards_by_session: dict[str, StatefulAudienceGuard] = {
             default_sess: (audience_guard if audience_guard is not None else HardenedAudienceGuard())
         }
@@ -1102,9 +1117,11 @@ class MemoryOrchestrator:
     def reset_audience_guard(self, session: str | None = None) -> None:
         with self._lock:
             if session is None:
+                self._fallback_privacy.clear()
                 for g in self._guards_by_session.values():
                     g.reset()
             else:
+                self._fallback_privacy.pop(session, None)
                 self.get_audience_guard(session).reset()
 
     def _effective_retriever(self) -> SemanticRetriever | None:
@@ -1260,9 +1277,13 @@ class MemoryOrchestrator:
             if self.config.enable_sticky_audience:
                 guard = self.get_audience_guard(eff_session)
                 sticky_res = guard.apply(gate_val, user_text)
-                effective_decision = sticky_res.decision
+                if not isinstance(guard, HardenedAudienceGuard):
+                    host = self._fallback_privacy.setdefault(eff_session, PrivacyStateMachine())
+                    sticky_res = host.combine(user_text, gate_val, sticky_res)
             else:
-                effective_decision = raw_decision
+                # Disabling persistence still enforces current-turn host evidence.
+                sticky_res = HardenedAudienceGuard().apply(gate_val, user_text)
+            effective_decision = sticky_res.decision
 
             audience = effective_decision.to_audience_context()
             if not self.config.enable_brain_gate and extra_audience is None:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "local-memory-engine"
-version = "1.1.0"
+version = "1.2.0"
 description = "Local-first, model-agnostic external long-term memory engine with immutable verbatim storage, relation graphs, deterministic guardrails, and zero-leak multi-channel privacy isolation."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -22,6 +22,7 @@ py-modules = [
     "memory_v2",
     "semantic_retriever",
     "date_resolver",
+    "privacy_state_machine",
     "memory_brain_schema",
     "memory_brain_runner",
     "memory_orchestrator",
